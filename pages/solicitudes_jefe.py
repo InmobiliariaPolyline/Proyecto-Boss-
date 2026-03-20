@@ -47,7 +47,7 @@ st.title("📬 Solicitudes de Pasantes")
 OBRAS = obtener_obras()
 lista_ids = list(OBRAS.keys())
 
-# 🔥 MISMA LÓGICA GLOBAL
+# MISMA LÓGICA GLOBAL
 indice_actual = 0
 if "obra_id_global" in st.session_state and st.session_state["obra_id_global"] in lista_ids:
     indice_actual = lista_ids.index(st.session_state["obra_id_global"])

@@ -308,7 +308,7 @@ for doc in materiales_ref:
 
             gasto_materiales_mes += monto
 # 🔹 MANO DE OBRA (si tienes colección directa)
-# 🔹 MANO DE OBRA (PAGOS REALES)
+
 pagos_mo_ref = (
     db.collection("obras")
     .document(obra_id)
@@ -393,6 +393,43 @@ secciones_terminadas = []
 secciones_iniciadas = []
 secciones_proceso = []
 
+
+def _parse_fecha(fecha):
+    if fecha is None:
+        return None
+    if hasattr(fecha, "to_datetime"):
+        fecha = fecha.to_datetime()
+    if isinstance(fecha, datetime):
+        return fecha.replace(tzinfo=None)
+    return None
+
+
+def _fecha_termino_seccion(seccion_data, seccion_ref):
+    # Prioriza campos explícitos de fecha de término si existen
+    for campo in ["fecha_termino", "fecha_fin", "fecha_cierre", "fecha_finalizacion", "fecha_terminada"]:
+        f = seccion_data.get(campo)
+        dt = _parse_fecha(f)
+        if dt:
+            return dt
+
+    # Si no hay fecha explícita, usa el último avance registrado
+    try:
+        ult_avance = (
+            seccion_ref.collection("avances")
+            .order_by("fecha", direction=firestore.Query.DESCENDING)
+            .limit(1)
+            .stream()
+        )
+        for av in ult_avance:
+            dt = _parse_fecha(av.to_dict().get("fecha"))
+            if dt:
+                return dt
+    except Exception:
+        pass
+
+    return None
+
+
 for doc_sec in partidas_ref.stream():
     s = doc_sec.to_dict()
 
@@ -409,26 +446,20 @@ for doc_sec in partidas_ref.stream():
         f"Cumplimiento: {porcentaje:.1f}%"
     )
 
-    fecha_creacion = s.get("fecha_creacion")
-
-    fecha_dt = None
-    if fecha_creacion:
-        if hasattr(fecha_creacion, "to_datetime"):
-            fecha_dt = fecha_creacion.to_datetime()
-        elif isinstance(fecha_creacion, datetime):
-            fecha_dt = fecha_creacion
-
-    # 🔹 QUITAR TIMEZONE
-    if fecha_dt:
-        fecha_dt = fecha_dt.replace(tzinfo=None)
+    fecha_creacion = _parse_fecha(s.get("fecha_creacion"))
 
     # 🔹 Iniciadas en el mes
-    if fecha_dt and inicio_mes <= fecha_dt < fin_mes:
+    if fecha_creacion and inicio_mes <= fecha_creacion < fin_mes:
         secciones_iniciadas.append(detalle)
 
-    # 🔹 Terminadas
+    # 🔹 Terminadas en el mes
     if porcentaje >= 100:
-        secciones_terminadas.append(detalle)
+        fecha_termino = _fecha_termino_seccion(s, doc_sec.reference)
+        if fecha_termino is None:
+            fecha_termino = fecha_creacion
+
+        if fecha_termino and inicio_mes <= fecha_termino < fin_mes:
+            secciones_terminadas.append(detalle)
 
     # 🔹 En proceso
     if 0 < porcentaje < 100:

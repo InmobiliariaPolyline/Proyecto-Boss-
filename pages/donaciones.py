@@ -215,7 +215,7 @@ with tab2:
                     "registrado_en": datetime.now(local_tz)
                 })
                 
-                # --- AQUÍ LIMPIAMOS SIN ERROR ---
+                
                 # Incrementamos el contador: esto cambia las llaves (keys) de los widgets
                 # y Streamlit los trata como widgets nuevos y vacíos.
                 st.session_state.reset_donacion += 1

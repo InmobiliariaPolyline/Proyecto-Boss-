@@ -49,7 +49,7 @@ st.session_state.setdefault("doble_refresh", 0)
 # ================= LISTA DE SECCIONES =====================
 # =========================================================
 if st.session_state.partida_abierta is None:
-    # 🔥 LIMPIAR ESTADOS DE EDITORES AL REGRESAR
+    #  LIMPIAR ESTADOS DE EDITORES AL REGRESAR
     keys_to_clear = [k for k in st.session_state.keys() if k.startswith(("mo_df_", "mat_df_", "mo_editor_ui_", "mat_editor_ui_"))]
     for k in keys_to_clear:
         del st.session_state[k]
@@ -312,13 +312,13 @@ else:
             filas_mo.append({
                 "Asistencia": False,
                 "ID": trabajador_id,
-                "Tipo": rol_trabajador,  # 🔥 AQUÍ AHORA VA EL ROL REAL
+                "Tipo": rol_trabajador, 
                 "Descripción": t.get("nombre", ""),
                 "Rendimiento": 0.0,
-                "Precio": sueldo_diario,  # 🔥 AQUÍ AHORA VA EL SUELDO DIARIO
+                "Precio": sueldo_diario,  
                 "Cantidad": 0.0,
                 "Parcial": 0.0,
-                "Sueldo Acumulado": sueldo_acumulado  # 🔥 ACUMULADO DEL TRABAJADOR
+                "Sueldo Acumulado": sueldo_acumulado  
             })
 
         st.session_state[editor_key] = pd.DataFrame(filas_mo)
@@ -488,7 +488,7 @@ else:
         key=editor_ui_key_mat
     )
 
-    # 4️⃣ RECALCULAR DESPUÉS DEL EDITOR (🔥 AQUÍ ESTABA EL ERROR)
+    # 4️⃣ RECALCULAR DESPUÉS DEL EDITOR 
     for idx, row in df_mat_edit.iterrows():
         cantidad = float(row["Cantidad"])
         precio = float(row["Precio"])
@@ -606,7 +606,7 @@ else:
                                 sueldo_parcial = float(fila["Parcial"])
                                 batch_asist.update(t_ref, {
                                     "dias_asistidos": firestore.Increment(1),
-                                    "sueldo_acumulado": firestore.Increment(sueldo_parcial)  # 🔥 ACUMULAR SUELDO
+                                    "sueldo_acumulado": firestore.Increment(sueldo_parcial)  #  ACUMULAR SUELDO
                                 })
                         batch_asist.commit()
 
@@ -645,7 +645,7 @@ else:
                         "fotos": urls
                     }
 
-                    # 4. 🔥 ACTUALIZAR SECCIÓN (PARTIDA) EN FIREBASE
+                    # 4.  ACTUALIZAR SECCIÓN (PARTIDA) EN FIREBASE
                     # Guardamos el avance en su subcolección
                     partida_ref.collection("avances").add(avance)
 

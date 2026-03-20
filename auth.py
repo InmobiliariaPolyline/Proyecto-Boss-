@@ -255,9 +255,9 @@ def verificar_autenticacion(db):
 
         st.markdown("<br>", unsafe_allow_html=True)
 
-        username = st.text_input("Usuario")
-        password = st.text_input("Contraseña", type="password")
-
+        username = st.text_input("Usuario").strip()
+        password = st.text_input("Contraseña", type="password").strip()
+        
         if st.button("INGRESAR", key="btn_login"):
             user_doc = db.collection("users").document(username).get()
 

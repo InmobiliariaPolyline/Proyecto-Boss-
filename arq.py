@@ -50,7 +50,7 @@ if (
     if session_doc.exists:
         session = session_doc.to_dict()
 
-        # 🔐 VALIDACIÓN CRÍTICA
+        #  VALIDACIÓN CRÍTICA
         if session.get("browser_id") == browser_id:
 
             st.session_state["auth"] = {
@@ -83,7 +83,7 @@ if "auth" not in st.session_state:
 # ================= NAVEGACIÓN =================
 auth = st.session_state["auth"]
 
-# 🔥 PÁGINAS DEFINIDAS
+#  PÁGINAS DEFINIDAS
 usuarios_page = st.Page("pages/usuarios.py", title="Usuarios", icon=":material/group:")
 materiales_page = st.Page("pages/materiales.py", title="Materiales", icon=":material/inventory:")
 obras_page = st.Page("pages/obras.py", title="Obras", icon=":material/construction:")
@@ -96,12 +96,12 @@ solicitudes_pasante_page = st.Page("pages/solicitudes_pasante.py", title="Solici
 solicitudes_jefe_page = st.Page("pages/solicitudes_jefe.py", title="Recepción", icon=":material/inbox:")
 
 if auth["role"] == "jefe":
-    # 🔥 AGREGADA 'partidas_page' en la navegación del jefe
+    # AGREGADA 'partidas_page' en la navegación del jefe
     pg = st.navigation([
         obras_page, 
         materiales_page, 
         trabajadores_page,  
-        secciones_page,        # 🔥 NUEVA PÁGINA
+        secciones_page,        
         donaciones_page,
         informes_page,
         solicitudes_jefe_page,
